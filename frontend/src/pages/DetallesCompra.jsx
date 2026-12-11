@@ -2,13 +2,13 @@ import React, { useState, useEffect, useCallback, memo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import AnimacionPagina from '../components/AnimacionPagina';
-import { lazy, Suspense } from 'react'
+import ExperienciaModelo from '../components/ExperienciaModelo';
 import { FiMaximize2, FiMapPin, FiEye, FiClock, FiCalendar, FiShare2, FiCheck } from 'react-icons/fi';
 import { FaHeart, FaRegHeart, FaWhatsapp } from 'react-icons/fa';
 import { MdSpeed, MdElectricBolt, MdLocalGasStation } from 'react-icons/md';
 import { TbManualGearbox } from 'react-icons/tb';
 
-const Car3DViewer = lazy(() => import('../components/Car3DViewer'));
+
 
 
 
@@ -253,22 +253,8 @@ function DetallesCompra() {
         {/* ── CONTENIDO ── */}
         <div className="det-contenido">
 
-                {id === '6' && (
-               <Car3DViewer modelUrl="/models/porsche-gt3/scene.gltf" />
-                )}
-
-                 {id === '8' && (
-               <Car3DViewer modelUrl="/models/ford-raptor/scene.gltf" />
-                )}
-
-                 {id === '5' && (
-               <Car3DViewer modelUrl="/models/lamborghini-svj/scene.gltf" />
-                )}
-
-                  {id === '15' && (
-                  <Car3DViewer modelUrl="/models/porsche911/scene.gltf" colorInicial="#f5c400" />                
-                  )}
-
+          {/* 3D y realidad aumentada (solo autos con modelo) */}
+          <ExperienciaModelo auto={auto} />
 
           {/* Ubicación */}
           {auto.ubicacion_vendedor && (

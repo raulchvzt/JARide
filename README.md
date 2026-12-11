@@ -38,6 +38,7 @@ Compra y vende autos verificados desde el navegador: explora el catálogo, calcu
 | [💡 La idea](#-la-idea) | [✨ Funcionalidades](#-funcionalidades) | [📸 Recorrido](#-recorrido-por-la-plataforma) |
 | [🧭 Arquitectura](#-arquitectura) | [🛡️ Seguridad](#️-seguridad) | [🧰 Tecnologías](#-tecnologías) |
 | [📁 Estructura](#-estructura-del-proyecto) | [🚀 Cómo ejecutarlo](#-cómo-ejecutarlo) | [👥 Equipo](#-equipo) |
+| [🙏 Créditos](#-créditos) | | |
 
 <br>
 
@@ -51,6 +52,7 @@ Comprar un auto usado en línea suele significar anuncios sin revisar, informaci
 | 💸 No sabes si te alcanza | **Simulador de financiamiento** con planes, enganche y plazo ajustables |
 | 📞 Contactar al vendedor es complicado | **Mensajería interna** y contacto directo por WhatsApp |
 | 📍 No sabes dónde está el auto | **Mapa con la ubicación** del vendedor en cada publicación |
+| 🔎 Es difícil comparar opciones | **Filtros y orden** por precio, año, combustible y kilometraje, con la mensualidad visible en cada tarjeta |
 
 > Proyecto presentado en **Innovatec 2026** · Tecnológico Nacional de México, Campus Colima.
 
@@ -63,10 +65,16 @@ Comprar un auto usado en línea suele significar anuncios sin revisar, informaci
 <td width="50%" valign="top">
 
 ### 🛒 Compradores
-- Catálogo con búsqueda y filtros por categoría
-- Ficha de cada auto con galería de fotos
+- Catálogo con video de portada, búsqueda y categorías rápidas
+- Filtros por precio, año, combustible y transmisión
+- Orden por precio, kilometraje o año
+- Mensualidad estimada en cada tarjeta del catálogo
+- Ficha de cada auto con galería de fotos y visor en pantalla completa
+- **Visor 3D interactivo** con cambio de color en modelos seleccionados
+- **Realidad aumentada**: coloca el auto a tamaño real con la cámara del celular (con código QR desde la computadora)
 - Ubicación del vendedor en el mapa
-- Pago mensual estimado en cada publicación
+- Calculadora de financiamiento con intereses y total a pagar
+- Contador de vistas y sugerencia de autos similares
 - Simulador de financiamiento
 - Favoritos y botón para compartir
 - Mensajes con el vendedor y contacto por WhatsApp
@@ -119,11 +127,35 @@ Una portada editorial con colecciones destacadas y testimonios de clientes.
 
 <img src="docs/capturas/inicio3.png" alt="Testimonios" width="100%">
 
+### Catálogo
+
+Portada con video, categorías rápidas con contador, filtros por precio, año, combustible y transmisión, y tarjetas con la mensualidad estimada de cada auto.
+
+<img src="docs/capturas/catalogo.png" alt="Catálogo de autos con filtros" width="100%">
+
 ### Ficha del vehículo
 
-Galería de fotos, ficha técnica, datos del vendedor, ubicación en el mapa y pago mensual estimado.
+Galería de fotos, ficha técnica, datos del vendedor, ubicación en el mapa y una calculadora que muestra el pago mensual, los intereses y el total a pagar.
 
 <img src="docs/capturas/carro.png" alt="Ficha de un vehículo" width="100%">
+
+<img src="docs/capturas/calculadora.png" alt="Calculadora de financiamiento en la ficha del vehículo" width="100%">
+
+### Visor 3D y realidad aumentada
+
+En los autos con modelo 3D puedes girarlo y cambiarle el color, o ponerlo a tamaño real en tu cochera con la cámara del celular. Desde la computadora aparece un código QR para abrirlo en el teléfono.
+
+<img src="docs/capturas/realidad-aumentada.png" alt="Ventana de realidad aumentada con código QR" width="100%">
+
+### Versión para celular
+
+El catálogo y la ficha se adaptan a pantallas pequeñas: los filtros se pliegan y la información del auto aparece justo después de las fotos.
+
+<p align="center">
+  <img src="docs/capturas/catalogo-movil.png" alt="Catálogo en celular" width="32%">
+  &nbsp;
+  <img src="docs/capturas/carro-movil.png" alt="Ficha del vehículo en celular" width="32%">
+</p>
 
 ### Simulador de financiamiento
 
@@ -190,7 +222,8 @@ Frontend y backend viven en este mismo repositorio (**monorepo**) y se despliega
 
 | Capa | Herramientas |
 |---|---|
-| **Frontend** | React 19 · Vite · React Router 7 · Tailwind CSS 4 · Framer Motion · Recharts |
+| **Frontend** | React 19 · Vite · React Router 7 · Tailwind CSS 4 · Framer Motion · Recharts · React Icons |
+| **3D y RA** | Three.js · React Three Fiber · Drei · model-viewer (Google) · glTF comprimido con Draco |
 | **Backend** | Node.js · Express 5 · Multer |
 | **Base de datos** | PostgreSQL |
 | **Autenticación** | JWT · bcrypt · Google OAuth · 2FA por correo |
@@ -206,7 +239,10 @@ Frontend y backend viven en este mismo repositorio (**monorepo**) y se despliega
 JARide/
 ├── frontend/                  # Aplicación React
 │   ├── public/autos/          # Fotos del catálogo inicial
+│   ├── public/models/         # Modelos 3D comprimidos (.glb) y sus licencias
+│   ├── public/vendor/         # model-viewer para la realidad aumentada
 │   └── src/
+│       ├── assets/            # Videos de portada
 │       ├── components/        # Navbar, VenderForm, Searchbar, admin/…
 │       ├── pages/             # Inicio, Comprar, Detalles, Finanzas, Perfil…
 │       │   ├── admin/         # Panel de administración
@@ -303,6 +339,19 @@ El backend usa el plan gratuito de Render, así que puede tardar unos segundos e
 |---|---|
 | **Raúl Alejandro Chávez Torres** · [@raulchvzt](https://github.com/raulchvzt) | Desarrollo full stack: frontend, API REST, base de datos, autenticación y despliegue |
 | **Belinda Cárdenas** · [@usuario](https://github.com/belipop-123) | Desarrollo frontend |
+
+<br>
+
+## 🙏 Créditos
+
+Los modelos 3D del visor son de [Ddiaz Design](https://sketchfab.com/ddiaz-design) en Sketchfab y se usan con fines académicos bajo licencias Creative Commons:
+
+| Modelo | Licencia |
+|---|---|
+| [2024 Ford F-150 Raptor R](https://sketchfab.com/3d-models/2024-ford-f-150-raptor-r-91aedf1119724f3396dcfe87686545c1) | CC BY-NC-SA 4.0 |
+| [2020 Lamborghini Aventador SVJ Roadster](https://sketchfab.com/3d-models/2020-lamborghini-aventador-svj-roadster-2e4e4865188748058634b0e881aa5c68) | CC BY 4.0 |
+| [2023 Porsche 911 GT3 RS 2.7 Carrera Tribute 992](https://sketchfab.com/3d-models/2023-porsche-911-gt3-rs-27-carrera-tribute-992-f17a982d5d8a4d97baef4b00b51a4e9a) | CC BY-NC-SA 4.0 |
+| [2019 Porsche 911 (991.2) GT3 RS Weissach Package](https://sketchfab.com/3d-models/2019-porsche-911-9912-gt3-rs-weissach-package-1ab438e7fc444fedb6f1ee255f21902a) | CC BY-NC-SA 4.0 |
 
 <br>
 
