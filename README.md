@@ -145,6 +145,8 @@ Galería de fotos, ficha técnica, datos del vendedor, ubicación en el mapa y u
 
 En los autos con modelo 3D puedes girarlo y cambiarle el color, o ponerlo a tamaño real en tu cochera con la cámara del celular. Desde la computadora aparece un código QR para abrirlo en el teléfono.
 
+<img src="docs/capturas/visor-3d.png" alt="Visor 3D con selector de color" width="100%">
+
 <img src="docs/capturas/realidad-aumentada.png" alt="Ventana de realidad aumentada con código QR" width="100%">
 
 ### Versión para celular
@@ -153,8 +155,6 @@ El catálogo y la ficha se adaptan a pantallas pequeñas: los filtros se pliegan
 
 <p align="center">
   <img src="docs/capturas/catalogo-movil.png" alt="Catálogo en celular" width="32%">
-  &nbsp;
-  <img src="docs/capturas/carro-movil.png" alt="Ficha del vehículo en celular" width="32%">
 </p>
 
 ### Simulador de financiamiento
