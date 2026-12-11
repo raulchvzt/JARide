@@ -71,6 +71,7 @@ Comprar un auto usado en línea suele significar anuncios sin revisar, informaci
 - Mensualidad estimada en cada tarjeta del catálogo
 - Ficha de cada auto con galería de fotos y visor en pantalla completa
 - **Visor 3D interactivo** con cambio de color en modelos seleccionados
+- **Realidad aumentada**: coloca el auto a tamaño real con la cámara del celular (con código QR desde la computadora)
 - Ubicación del vendedor en el mapa
 - Calculadora de financiamiento con intereses y total a pagar
 - Contador de vistas y sugerencia de autos similares
@@ -139,6 +140,12 @@ Galería de fotos, ficha técnica, datos del vendedor, ubicación en el mapa y u
 <img src="docs/capturas/carro.png" alt="Ficha de un vehículo" width="100%">
 
 <img src="docs/capturas/calculadora.png" alt="Calculadora de financiamiento en la ficha del vehículo" width="100%">
+
+### Visor 3D y realidad aumentada
+
+En los autos con modelo 3D puedes girarlo y cambiarle el color, o ponerlo a tamaño real en tu cochera con la cámara del celular. Desde la computadora aparece un código QR para abrirlo en el teléfono.
+
+<img src="docs/capturas/realidad-aumentada.png" alt="Ventana de realidad aumentada con código QR" width="100%">
 
 ### Versión para celular
 
@@ -216,7 +223,7 @@ Frontend y backend viven en este mismo repositorio (**monorepo**) y se despliega
 | Capa | Herramientas |
 |---|---|
 | **Frontend** | React 19 · Vite · React Router 7 · Tailwind CSS 4 · Framer Motion · Recharts · React Icons |
-| **3D** | Three.js · React Three Fiber · Drei |
+| **3D y RA** | Three.js · React Three Fiber · Drei · model-viewer (Google) · glTF comprimido con Draco |
 | **Backend** | Node.js · Express 5 · Multer |
 | **Base de datos** | PostgreSQL |
 | **Autenticación** | JWT · bcrypt · Google OAuth · 2FA por correo |
@@ -232,7 +239,8 @@ Frontend y backend viven en este mismo repositorio (**monorepo**) y se despliega
 JARide/
 ├── frontend/                  # Aplicación React
 │   ├── public/autos/          # Fotos del catálogo inicial
-│   ├── public/models/         # Modelos 3D (glTF) del visor
+│   ├── public/models/         # Modelos 3D comprimidos (.glb) y sus licencias
+│   ├── public/vendor/         # model-viewer para la realidad aumentada
 │   └── src/
 │       ├── assets/            # Videos de portada
 │       ├── components/        # Navbar, VenderForm, Searchbar, admin/…

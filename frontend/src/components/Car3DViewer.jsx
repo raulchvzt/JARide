@@ -1,6 +1,6 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Component, Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, useGLTF, Environment, ContactShadows } from '@react-three/drei'
+import { OrbitControls, useGLTF, Environment, Lightformer, ContactShadows } from '@react-three/drei'
 import { useInView } from 'react-intersection-observer'
 import * as THREE from 'three'
 
@@ -81,6 +81,22 @@ function CarModel({ url, color }) {
   return <primitive object={scene} />
 }
 
+// Si algo del 3D falla (WebGL, red, modelo), solo se cae el visor y no toda la página
+class LimiteError3D extends Component {
+  constructor(props) { super(props); this.state = { fallo: false } }
+  static getDerivedStateFromError() { return { fallo: true } }
+  render() {
+    if (this.state.fallo) {
+      return (
+        <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontSize: 13, padding: 24, textAlign: 'center' }}>
+          No se pudo mostrar el modelo 3D en este dispositivo.
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function Car3DViewer({ modelUrl, colorInicial }) {
   const [colorActivo, setColorActivo] = useState(colorInicial || '#ffffff')
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
@@ -90,8 +106,9 @@ export default function Car3DViewer({ modelUrl, colorInicial }) {
       {/* Visor */}
       <div style={{ width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', background: '#111' }}>
         {inView ? (
+          <LimiteError3D>
           <Canvas
-            camera={{ position: [4, 2, 5], fov: 45 }}
+            camera={{ position: [3.2, 1.5, 4], fov: 45 }}
             performance={{ min: 0.5 }}
             dpr={[1, 1.5]}
           >
@@ -99,14 +116,21 @@ export default function Car3DViewer({ modelUrl, colorInicial }) {
             <spotLight position={[10, 10, 10]} intensity={1.2} castShadow />
             <Suspense fallback={null}>
               <CarModel url={modelUrl} color={colorActivo} />
-              <Environment preset="city" />
+              {/* Iluminación generada aquí mismo: no depende de descargar un HDR externo */}
+              <Environment resolution={256}>
+                <Lightformer intensity={2} position={[0, 5, -9]} scale={[10, 10, 1]} />
+                <Lightformer intensity={2} rotation-y={Math.PI / 2} position={[-5, 1, -1]} scale={[20, 0.5, 1]} />
+                <Lightformer intensity={1.5} rotation-y={-Math.PI / 2} position={[10, 1, 0]} scale={[20, 1, 1]} />
+                <Lightformer form="ring" intensity={1} position={[-5, 2, -1]} scale={2} />
+              </Environment>
               <ContactShadows position={[0, -1.5, 0]} opacity={0.5} blur={2} />
             </Suspense>
             <OrbitControls autoRotate={inView} autoRotateSpeed={1.5} enableZoom enablePan={false} />
           </Canvas>
+          </LimiteError3D>
         ) : (
           <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <p style={{ color: '#6b7280', fontSize: 13 }}>🚗 Cargando visor 3D...</p>
+            <p style={{ color: '#9ca3af', fontSize: 13 }}>Cargando visor 3D...</p>
           </div>
         )}
       </div>
@@ -130,7 +154,4 @@ export default function Car3DViewer({ modelUrl, colorInicial }) {
   )
 }
 
-useGLTF.preload('/models/porsche-gt3/scene.gltf')
-useGLTF.preload('/models/ford-raptor/scene.gltf')
-useGLTF.preload('/models/lamborghini-svj/scene.gltf')
-useGLTF.preload('/models/porsche911/scene.gltf')
+// Los modelos ya no se precargan: cada uno se descarga solo cuando el usuario abre el visor.
