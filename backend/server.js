@@ -210,6 +210,7 @@ async function initDB() {
       leido      INTEGER NOT NULL DEFAULT 0,
       fecha      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+    ALTER TABLE autos ADD COLUMN IF NOT EXISTS vistas INTEGER NOT NULL DEFAULT 0;
   `);
   console.log('✅ Tablas listas');
 }
@@ -365,7 +366,35 @@ app.get('/api/autos/:id', async (req, res) => {
 `, [req.params.id]); const auto = rows[0];
   if (!auto) return res.status(404).json({ success: false, message: 'Auto no encontrado' });
   const { rows: vRows } = await pool.query('SELECT direccion FROM usuarios WHERE email = $1', [auto.vendedor_email]);
-  res.json({ success: true, ...await autoConFotos(auto), ubicacion_vendedor: vRows[0]?.direccion || null });
+  // La dirección se guarda cifrada: hay que descifrarla para que el mapa la encuentre
+  let ubicacion = null;
+  try { ubicacion = descifrar(vRows[0]?.direccion) || null; } catch { ubicacion = null; }
+  res.json({ success: true, ...await autoConFotos(auto), ubicacion_vendedor: ubicacion });
+});
+
+// VISTAS: suma una vista y regresa el total
+app.post('/api/autos/:id/vistas', async (req, res) => {
+  const { rows } = await pool.query('UPDATE autos SET vistas = vistas + 1 WHERE id = $1 RETURNING vistas', [req.params.id]);
+  if (!rows[0]) return res.status(404).json({ success: false, message: 'Auto no encontrado' });
+  res.json({ success: true, total: rows[0].vistas });
+});
+
+app.get('/api/autos/:id/vistas', async (req, res) => {
+  const { rows } = await pool.query('SELECT vistas FROM autos WHERE id = $1', [req.params.id]);
+  if (!rows[0]) return res.status(404).json({ success: false, message: 'Auto no encontrado' });
+  res.json({ success: true, total: rows[0].vistas });
+});
+
+// SIMILARES: autos aprobados de la misma categoría
+app.get('/api/autos/:id/similares', async (req, res) => {
+  const { rows } = await pool.query(`
+    SELECT * FROM autos
+    WHERE estado = 'aprobado' AND id <> $1
+      AND categoria = (SELECT categoria FROM autos WHERE id = $1)
+    ORDER BY verificado DESC, id DESC
+    LIMIT 4
+  `, [req.params.id]);
+  res.json(await Promise.all(rows.map(autoConFotos)));
 });
 
 // ADMIN USUARIOS

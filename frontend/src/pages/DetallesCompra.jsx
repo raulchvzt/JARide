@@ -3,6 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import AnimacionPagina from '../components/AnimacionPagina';
 import { lazy, Suspense } from 'react'
+import { FiMaximize2, FiMapPin, FiEye, FiClock, FiCalendar, FiShare2, FiCheck } from 'react-icons/fi';
+import { FaHeart, FaRegHeart, FaWhatsapp } from 'react-icons/fa';
+import { MdSpeed, MdElectricBolt, MdLocalGasStation } from 'react-icons/md';
+import { TbManualGearbox } from 'react-icons/tb';
 
 const Car3DViewer = lazy(() => import('../components/Car3DViewer'));
 
@@ -10,6 +14,7 @@ const Car3DViewer = lazy(() => import('../components/Car3DViewer'));
 
 const API = import.meta.env.VITE_API_URL;
 
+const MONEDA = 'USD'; // cambiar a 'MXN' si los precios están en pesos
 const formatPrecio = (p) => '$ ' + parseInt(p).toLocaleString('en-US');
 const formatKm    = (k) => parseInt(k).toLocaleString('es-MX') + ' km';
 const emailSesion = () => sessionStorage.getItem('usuarioEmail') || '';
@@ -76,8 +81,8 @@ function DetallesCompra() {
       .catch(() => setError('Error al cargar el auto'))
       .finally(() => setCargando(false));
 
-    fetch(`${API}/api/autos/${id}/vistas`, { method: 'POST' });
-    fetch(`${API}/api/autos/${id}/vistas`).then(r=>r.json()).then(d=>setVistas((d.total||0)+1)).catch(()=>{});
+    fetch(`${API}/api/autos/${id}/vistas`, { method: 'POST' })
+      .then(r=>r.json()).then(d=>{ if (d.success) setVistas(d.total); }).catch(()=>{});
     fetch(`${API}/api/autos/${id}/similares`).then(r=>r.json()).then(setSimilares).catch(()=>{});
 
     const email = emailSesion();
@@ -148,6 +153,9 @@ function DetallesCompra() {
   const indiceActivo     = galeria.indexOf(imgActiva);
   const mensualidad      = calcularMensualidad();
   const montoFinanciado  = Math.round(parseInt(auto.precio||0)*(1-enganche/100));
+  const totalIntereses   = Math.max(0, mensualidad*plazo - montoFinanciado);
+  const totalPagar       = Math.round(parseInt(auto.precio||0)*enganche/100) + mensualidad*plazo;
+  const irACalculadora   = () => document.getElementById('calculadora')?.scrollIntoView({ behavior:'smooth' });
 
   return (
     <AnimacionPagina>
@@ -163,6 +171,18 @@ function DetallesCompra() {
         .faq-row:hover   { background:#161616!important; }
         .btn-sec:hover   { background:#1c1c1c!important; }
         input[type=range]                          { -webkit-appearance:none;width:100%;height:4px;border-radius:4px;background:#2a2a2a;outline:none; }
+        .det-layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; grid-template-areas:'galeria aside' 'contenido aside'; column-gap:48px; padding:0 40px 80px; max-width:1200px; margin:0 auto; }
+        .det-galeria   { grid-area:galeria; min-width:0; }
+        .det-contenido { grid-area:contenido; min-width:0; }
+        .det-aside     { grid-area:aside; }
+        .det-sticky    { position:sticky; top:80px; }
+        @media (max-width: 900px) {
+          .det-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:'galeria' 'aside' 'contenido'; padding:0 16px 60px; }
+          .det-sticky { position:static; margin-bottom:40px; }
+          .det-breadcrumb { padding:16px !important; }
+          .det-foto { height:260px !important; }
+          .det-specs, .det-similares { grid-template-columns:1fr !important; }
+        }
         input[type=range]::-webkit-slider-thumb   { -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#f1c98a;cursor:pointer;border:2px solid #0a0a0a;box-shadow:0 0 0 3px #f1c98a30; }
       `}</style>
 
@@ -185,7 +205,7 @@ function DetallesCompra() {
       )}
 
       {/* BREADCRUMB */}
-      <div style={{padding:'16px 40px',fontSize:'11px',color:'#6b7280',letterSpacing:'0.08em',textTransform:'uppercase',marginTop:'56px'}}>
+      <div className="det-breadcrumb" style={{padding:'16px 40px',fontSize:'11px',color:'#6b7280',letterSpacing:'0.08em',textTransform:'uppercase',marginTop:'56px'}}>
         <span onClick={()=>navigate('/')} style={{cursor:'pointer'}}>Inicio</span>
         <span style={{margin:'0 8px'}}>›</span>
         <span onClick={()=>navigate('/comprar')} style={{cursor:'pointer'}}>Catálogo</span>
@@ -194,19 +214,24 @@ function DetallesCompra() {
       </div>
 
       {/* LAYOUT */}
-      <div style={{display:'flex',gap:'48px',padding:'0 40px 80px',maxWidth:'1200px',margin:'0 auto'}}>
+      <div className="det-layout">
 
-        {/* ── COLUMNA IZQUIERDA ── */}
-        <div style={{flex:1,minWidth:0}}>
+        {/* ── GALERÍA ── */}
+        <div className="det-galeria">
 
           {/* Imagen principal */}
-          <div onClick={()=>abrirLb(indiceActivo>=0?indiceActivo:0)} style={{borderRadius:16,overflow:'hidden',height:400,marginBottom:16,background:'#111',cursor:'zoom-in',position:'relative'}}>
+          <div className="det-foto" onClick={()=>abrirLb(indiceActivo>=0?indiceActivo:0)} style={{borderRadius:16,overflow:'hidden',height:400,marginBottom:16,background:'#111',cursor:'zoom-in',position:'relative'}}>
             <img src={imagenPrincipal} alt="Auto" style={{width:'100%',height:'100%',objectFit:'cover',transition:'transform .4s ease'}}
               onMouseEnter={e=>e.currentTarget.style.transform='scale(1.03)'}
               onMouseLeave={e=>e.currentTarget.style.transform='scale(1)'} />
             <div style={{position:'absolute',bottom:14,right:14,background:'rgba(0,0,0,0.6)',backdropFilter:'blur(4px)',border:'1px solid rgba(255,255,255,0.15)',borderRadius:8,padding:'5px 10px',fontSize:12,color:'#d1d5db',display:'flex',alignItems:'center',gap:5,pointerEvents:'none'}}>
-              🔍 Ver en grande
+              <FiMaximize2 size={13} /> Ver en grande
             </div>
+            {galeria.length>1 && (
+              <div style={{position:'absolute',bottom:14,left:14,background:'rgba(0,0,0,0.6)',backdropFilter:'blur(4px)',border:'1px solid rgba(255,255,255,0.15)',borderRadius:8,padding:'5px 10px',fontSize:12,color:'#d1d5db',pointerEvents:'none'}}>
+                {(indiceActivo>=0?indiceActivo:0)+1} / {galeria.length}
+              </div>
+            )}
           </div>
 
 
@@ -216,13 +241,17 @@ function DetallesCompra() {
               {galeria.map((img,i)=>(
                 <div key={i} style={{height:90,borderRadius:10,overflow:'hidden',cursor:'pointer',border:imgActiva===img?'2px solid #f1c98a':'2px solid transparent',transition:'border .2s',position:'relative'}}>
                   <img src={img} alt={`Foto ${i+1}`} onClick={()=>setImgActiva(img)} style={{width:'100%',height:'100%',objectFit:'cover',transition:'opacity .2s'}} />
-                  <div onClick={e=>{e.stopPropagation();abrirLb(i);}} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',opacity:0,background:'rgba(0,0,0,0)',fontSize:20,transition:'all .2s'}}
+                  <div onClick={e=>{e.stopPropagation();abrirLb(i);}} style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',opacity:0,background:'rgba(0,0,0,0)',fontSize:20,transition:'all .2s',color:'#fff'}}
                     onMouseEnter={e=>{e.currentTarget.style.opacity=1;e.currentTarget.style.background='rgba(0,0,0,0.45)';}}
-                    onMouseLeave={e=>{e.currentTarget.style.opacity=0;e.currentTarget.style.background='rgba(0,0,0,0)';}}>🔍</div>
+                    onMouseLeave={e=>{e.currentTarget.style.opacity=0;e.currentTarget.style.background='rgba(0,0,0,0)';}}><FiMaximize2 size={18} /></div>
                 </div>
               ))}
             </div>
           )}
+        </div>
+
+        {/* ── CONTENIDO ── */}
+        <div className="det-contenido">
 
                 {id === '6' && (
                <Car3DViewer modelUrl="/models/porsche-gt3/scene.gltf" />
@@ -249,7 +278,7 @@ function DetallesCompra() {
                 <iframe title="Ubicación" width="100%" height="260" style={{border:'none',display:'block',filter:'grayscale(30%) invert(92%) hue-rotate(180deg)'}} loading="lazy" allowFullScreen
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(auto.ubicacion_vendedor)}&output=embed&z=13`} />
                 <div style={{padding:'14px 20px',display:'flex',alignItems:'center',gap:10,borderTop:'1px solid #1f1f1f'}}>
-                  <span>📍</span>
+                  <FiMapPin size={16} color="#f1c98a" style={{flexShrink:0}} />
                   <div>
                     <div style={{fontSize:13,fontWeight:600}}>{auto.ubicacion_vendedor}</div>
                     <div style={{fontSize:11,color:'#6b7280',marginTop:2}}>Ubicación aproximada del vendedor</div>
@@ -272,7 +301,7 @@ function DetallesCompra() {
           {/* Especificaciones */}
           <div style={{marginBottom:44}}>
             <h2 style={{fontSize:18,fontWeight:700,marginBottom:16,letterSpacing:'-0.01em'}}>Especificaciones Técnicas</h2>
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+            <div className="det-specs" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
               {[
                 {label:'CATEGORÍA',  valor:auto.categoria},
                 {label:'AÑO',        valor:auto.anio},
@@ -290,13 +319,13 @@ function DetallesCompra() {
           </div>
 
           {/* CALCULADORA */}
-          <div style={{marginBottom:44}}>
+          <div id="calculadora" style={{marginBottom:44,scrollMarginTop:90}}>
             <h2 style={{fontSize:18,fontWeight:700,marginBottom:16,letterSpacing:'-0.01em'}}>Calculadora de Financiamiento</h2>
             <div style={{background:'#111',border:'1px solid #1f1f1f',borderRadius:16,overflow:'hidden'}}>
               <div style={{padding:'20px 24px',borderBottom:'1px solid #1a1a1a',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
                 <div>
                   <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>Precio del vehículo</div>
-                  <div style={{fontSize:22,fontWeight:800,color:'#f1c98a'}}>{formatPrecio(auto.precio)}</div>
+                  <div style={{fontSize:22,fontWeight:800,color:'#f1c98a'}}>{formatPrecio(auto.precio)} <span style={{fontSize:12,fontWeight:600,color:'#9ca3af'}}>{MONEDA}</span></div>
                 </div>
                 <div style={{textAlign:'right'}}>
                   <div style={{fontSize:11,color:'#6b7280',marginBottom:4}}>Monto a financiar</div>
@@ -332,13 +361,16 @@ function DetallesCompra() {
                   <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'#4b5563',marginTop:4}}><span>6%</span><span>24%</span></div>
                 </div>
                 {/* Resultado */}
-                <div style={{background:'linear-gradient(135deg,#1a1500,#1a1a00)',border:'1px solid #f1c98a30',borderRadius:14,padding:'20px 24px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                <div style={{background:'linear-gradient(135deg,#1a1500,#1a1a00)',border:'1px solid #f1c98a30',borderRadius:14,padding:'20px 24px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:20}}>
                   <div>
                     <div style={{fontSize:11,color:'#9ca3af',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:4}}>Pago mensual estimado</div>
                     <div style={{fontSize:32,fontWeight:900,color:'#f1c98a',letterSpacing:'-0.02em'}}>{formatPrecio(mensualidad)}</div>
                     <div style={{fontSize:11,color:'#6b7280',marginTop:4}}>durante {plazo} meses · tasa {tasaAnual}% anual</div>
                   </div>
-                  <span style={{fontSize:36}}>🧮</span>
+                  <div style={{display:'flex',flexDirection:'column',gap:6,fontSize:12,minWidth:180}}>
+                    <div style={{display:'flex',justifyContent:'space-between',gap:16}}><span style={{color:'#9ca3af'}}>Intereses totales</span><span>{formatPrecio(totalIntereses)}</span></div>
+                    <div style={{display:'flex',justifyContent:'space-between',gap:16,fontWeight:700}}><span style={{color:'#d1d5db'}}>Total a pagar</span><span>{formatPrecio(totalPagar)}</span></div>
+                  </div>
                 </div>
                 <p style={{fontSize:11,color:'#4b5563',marginTop:14,lineHeight:1.6}}>
                   * Cálculo referencial. Condiciones finales dependen de la institución financiera.{' '}
@@ -371,7 +403,7 @@ function DetallesCompra() {
           {similares.length>0 && (
             <div style={{marginBottom:44}}>
               <h2 style={{fontSize:18,fontWeight:700,marginBottom:16,letterSpacing:'-0.01em'}}>También te puede interesar</h2>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:16}}>
+              <div className="det-similares" style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:16}}>
                 {similares.map(s=>(
                   <div key={s.id} className="sim-card" onClick={() => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -398,35 +430,38 @@ function DetallesCompra() {
         </div>
 
         {/* ── COLUMNA DERECHA (sticky) ── */}
-        <div style={{width:300,flexShrink:0}}>
-          <div style={{position:'sticky',top:80}}>
+        <div className="det-aside">
+          <div className="det-sticky">
 
             {/* Badges */}
             <div style={{display:'flex',gap:8,marginBottom:14,flexWrap:'wrap'}}>
               {auto.verificado && <span style={{background:'#f1c98a20',border:'1px solid #f1c98a60',color:'#f1c98a',fontSize:11,fontWeight:600,padding:'4px 12px',borderRadius:20}}>✓ Verificado JARide</span>}
               <span style={{background:'#ffffff15',border:'1px solid #ffffff30',color:'#d1d5db',fontSize:11,fontWeight:600,padding:'4px 12px',borderRadius:20}}>{auto.categoria}</span>
+              {auto.condicion && <span style={{background:'#ffffff15',border:'1px solid #ffffff30',color:'#d1d5db',fontSize:11,fontWeight:600,padding:'4px 12px',borderRadius:20}}>{auto.condicion}</span>}
             </div>
 
             <h1 style={{fontSize:28,fontWeight:800,lineHeight:1.2,marginBottom:10}}>{auto.marca} {auto.modelo}</h1>
-            <div style={{fontSize:26,fontWeight:800,color:'#f1c98a',marginBottom:10}}>{formatPrecio(auto.precio)}</div>
+            <div style={{fontSize:26,fontWeight:800,color:'#f1c98a',marginBottom:4}}>{formatPrecio(auto.precio)} <span style={{fontSize:13,fontWeight:600,color:'#9ca3af'}}>{MONEDA}</span></div>
+            <button onClick={irACalculadora} style={{background:'none',border:'none',color:'#f1c98a',fontSize:13,cursor:'pointer',padding:0,marginBottom:12,fontWeight:500}}>
+              o desde {formatPrecio(mensualidad)}/mes →
+            </button>
 
             {/* Vistas + tiempo */}
             <div style={{display:'flex',gap:12,marginBottom:18,flexWrap:'wrap'}}>
-              {vistas!==null && <span style={{fontSize:12,color:'#6b7280'}}>👁 {vistas.toLocaleString()} {vistas===1?'vista':'vistas'}</span>}
-              {tiempoPublicado(auto.fecha_publicacion) && <span style={{fontSize:12,color:'#6b7280'}}>🕐 {tiempoPublicado(auto.fecha_publicacion)}</span>}
+              {vistas!==null && <span style={{fontSize:12,color:'#9ca3af',display:'flex',alignItems:'center',gap:5}}><FiEye size={13} /> {vistas.toLocaleString()} {vistas===1?'vista':'vistas'}</span>}
+              {tiempoPublicado(auto.fecha_publicacion) && <span style={{fontSize:12,color:'#9ca3af',display:'flex',alignItems:'center',gap:5}}><FiClock size={13} /> {tiempoPublicado(auto.fecha_publicacion)}</span>}
             </div>
 
             {/* Info rápida */}
-            <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:20,padding:14,background:'#111',borderRadius:12,border:'1px solid #1a1a1a'}}>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:20}}>
               {[
-                {icon:'📅',texto:`Año ${auto.anio}`},
-                {icon:'⚡',texto:formatKm(auto.km)},
-                {icon:'⛽',texto:auto.combustible},
-                {icon:'🔧',texto:auto.transmision},
-                {icon:'🏷️',texto:auto.condicion},
+                {Icono:FiCalendar, texto:auto.anio},
+                {Icono:MdSpeed,    texto:auto.km ? formatKm(auto.km) : null},
+                {Icono:auto.combustible==='Eléctrico'?MdElectricBolt:MdLocalGasStation, texto:auto.combustible},
+                {Icono:TbManualGearbox, texto:auto.transmision},
               ].filter(i=>i.texto&&i.texto!=='undefined').map((item,i)=>(
-                <div key={i} style={{display:'flex',alignItems:'center',gap:10,fontSize:13,color:'#d1d5db'}}>
-                  <span>{item.icon}</span>{item.texto}
+                <div key={i} style={{display:'flex',alignItems:'center',gap:8,fontSize:13,fontWeight:600,color:'#e5e7eb',padding:'10px 12px',background:'#111',borderRadius:10,border:'1px solid #1a1a1a'}}>
+                  <item.Icono size={16} color="#f1c98a" style={{flexShrink:0}} />{item.texto}
                 </div>
               ))}
             </div>
@@ -439,7 +474,7 @@ function DetallesCompra() {
               }
               <div>
                 <div style={{fontSize:14,fontWeight:600}}>{auto.vendedor}</div>
-                <div style={{fontSize:11,color:'#6b7280',marginTop:2}}>✓ Vendedor en JARide</div>
+                <div style={{fontSize:11,color:'#9ca3af',marginTop:2,display:'flex',alignItems:'center',gap:4}}><FiCheck size={11} /> Vendedor en JARide</div>
               </div>
             </div>
 
@@ -455,12 +490,12 @@ function DetallesCompra() {
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
               <button onClick={toggleFavorito} disabled={loadingFav} className="btn-sec"
                 style={{padding:'11px 0',background:esFavorito?'#2d1010':'#141414',border:esFavorito?'1px solid #ef444450':'1px solid #2a2a2a',borderRadius:12,color:esFavorito?'#ef4444':'#9ca3af',fontSize:13,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:6,transition:'all .2s'}}>
-                <span style={{fontSize:16,display:'inline-block',animation:heartAnim?'heartPop .4s ease':'none'}}>{esFavorito?'❤️':'🤍'}</span>
+                <span style={{display:'inline-flex',animation:heartAnim?'heartPop .4s ease':'none'}}>{esFavorito?<FaHeart size={14} />:<FaRegHeart size={14} />}</span>
                 {esFavorito?'Guardado':'Guardar'}
               </button>
               <button onClick={compartir} className="btn-sec"
                 style={{padding:'11px 0',background:'#141414',border:'1px solid #2a2a2a',borderRadius:12,color:copiado?'#4ade80':'#9ca3af',fontSize:13,fontWeight:600,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:6,transition:'all .2s'}}>
-                <span>{copiado?'✓':'🔗'}</span>{copiado?'¡Copiado!':'Compartir'}
+                {copiado?<FiCheck size={14} />:<FiShare2 size={14} />}{copiado?'¡Copiado!':'Compartir'}
               </button>
             </div>
 
@@ -470,19 +505,8 @@ function DetallesCompra() {
               style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8,width:'100%',padding:'11px 0',background:'#0a2010',border:'1px solid #16a34a40',borderRadius:12,color:'#4ade80',fontSize:13,fontWeight:600,textDecoration:'none',marginBottom:14,boxSizing:'border-box',transition:'background .2s'}}
               onMouseEnter={e=>e.currentTarget.style.background='#0f2918'}
               onMouseLeave={e=>e.currentTarget.style.background='#0a2010'}>
-              <span>📱</span> Compartir por WhatsApp
+              <FaWhatsapp size={16} /> Compartir por WhatsApp
             </a>
-
-            {/* Mensualidad rápida */}
-            <div style={{padding:16,background:'#141414',border:'1px solid #2a2a2a',borderRadius:12}}>
-              <div style={{fontSize:11,color:'#6b7280',marginBottom:4,textTransform:'uppercase',letterSpacing:'0.06em'}}>Pago mensual estimado</div>
-              <div style={{fontSize:22,fontWeight:800,color:'#f1c98a',marginBottom:4}}>{formatPrecio(mensualidad)}<span style={{fontSize:13,fontWeight:400,color:'#6b7280'}}>/mes</span></div>
-              <div style={{fontSize:11,color:'#4b5563',marginBottom:10}}>Enganche {enganche}% · {plazo} meses · {tasaAnual}% anual</div>
-              <button onClick={()=>window.scrollTo({top:document.body.scrollHeight*0.45,behavior:'smooth'})}
-                style={{background:'none',border:'none',color:'#f1c98a',fontSize:12,cursor:'pointer',padding:0,fontWeight:600}}>
-                Ajustar calculadora ↓
-              </button>
-            </div>
 
           </div>
         </div>
